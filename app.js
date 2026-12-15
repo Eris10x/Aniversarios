@@ -16,6 +16,7 @@ const PLANETAS_CITAS = [
     itinerary: [
       "🏛️✨ Soumaya",
       "🦁👑 Rey León en Teatro Telcel",
+      "🥐🧁✨ Desayuno en Ladurée",
       "☀️🚶‍♂️🚶‍♀️ Caminar en Polanco"
     ],
     footerNote: "Nuestra primera gran aventura juntos bajo las estrellas ✨"
@@ -61,6 +62,7 @@ const PLANETAS_CITAS = [
     itinerary: [
       "🎨🖼️ Museo Jumex",
       "🎪✨🤍 Cirque du Soleil ECHO en Gran Carpa Santa Fe",
+      "☕💥😅 La caída del Starbucks (culpa de ojeritas)",
       "🥐☕✨ Desayuno Casa Simera",
       "📸🎞️💕 Photo Booth",
       "⛏️🟩🧱 Experiencia Minecraft",
@@ -71,9 +73,35 @@ const PLANETAS_CITAS = [
     ],
     footerNote: "El planeta más especial de nuestra galaxia: el inicio de nuestro noviazgo ❤️"
   },
-  // Planetas 5 al 16 (vacíos, listos para llenar en cada nueva cita)
-  ...Array.from({ length: 12 }, (_, idx) => {
-    const num = idx + 5;
+  {
+    id: 5,
+    name: "Morelia Navideña",
+    fullTitle: "Planeta 5 • Morelia Navideña 🦒🎄",
+    emoji: "🦒🎄",
+    theme: "christmas_giraffe",
+    isEmpty: false,
+    itinerary: [
+      "🦒🎄 Zoológico Morelia",
+      "🍰🍫 Ir a Barceló por postres para diabéticos",
+      "🍽️⛪✨ Cena con vista a la catedral",
+      "🎆⛪🌟 Ver el encendido de la catedral",
+      "🏠🍪🎄 Armar la casa dúplex de jengibre resistente contra terremotos",
+      "🎨🖌️😂 Pintar en lienzo (con humillación incluida de Mikassita Picasso)",
+      "🏰🛋️💥 Hacer un fuerte (que es capaz de resistir la bomba de Hiroshima y Nagasaki)",
+      "😴🌙❤️ Dormir (Ojeritas en \"C\" y Mikassita en la esquina)",
+      "🛍️🏔️ Ir a Altozano",
+      "🍳⭐ Desayunar en un restaurante de estrella Michelin (bajo nuestra percepción)",
+      "🧋💜 Boba de postre (Ojeritas probó el taro)",
+      "🏬😏 Ir a SEARS (me entiende)",
+      "🕯️🧴✨ Ir a Bath and Body",
+      "🍨👑 Probar nieve de pasta y chongo (puro team pasta)",
+      "🥤💥💸 La caída del Gatorade (culpa de Mikassita, pero más de la gravedad) y la estafa de 10 pesos"
+    ],
+    footerNote: "Jirafas, Navidad, jengibre y aventuras inolvidables en Morelia 🦒🎄❤️"
+  },
+  // Planetas 6 al 16 (vacíos, listos para llenar en cada nueva cita)
+  ...Array.from({ length: 11 }, (_, idx) => {
+    const num = idx + 6;
     return {
       id: num,
       name: `Cita #${num}`,
@@ -1155,6 +1183,44 @@ function createPlanetTexture(planet) {
     // Banda ecuatorial dorada
     ctx.fillStyle = "rgba(255, 215, 0, 0.85)";
     ctx.fillRect(0, 54, 256, 20);
+  } else if (planet.theme === "christmas_giraffe") {
+    // Temática Jirafa Navideña: base dorada con manchas de jirafa, gorro/polos nevados, franja verde pino y luces navideñas
+    const g = ctx.createLinearGradient(0, 0, 0, 128);
+    g.addColorStop(0, "#ffffff");
+    g.addColorStop(0.16, "#c1121f");
+    g.addColorStop(0.28, "#f4c44e");
+    g.addColorStop(0.72, "#e9b44c");
+    g.addColorStop(0.84, "#1b6b3a");
+    g.addColorStop(1, "#f8fafc");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 256, 128);
+
+    // Manchas de jirafa color café cálido en la zona central dorada
+    ctx.fillStyle = "#8d491c";
+    const spots = [
+      [24, 52, 11, 8], [56, 66, 13, 9], [86, 48, 10, 8], [116, 70, 12, 9],
+      [148, 50, 13, 8], [178, 68, 11, 9], [210, 52, 12, 8], [238, 66, 10, 8],
+      [40, 82, 9, 6], [102, 84, 10, 6], [164, 84, 9, 6], [224, 82, 10, 6]
+    ];
+    for (const [sx, sy, rx, ry] of spots) {
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, rx, ry, 0.25, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Guirnalda verde pino con lucecitas navideñas (rojas, doradas y blancas)
+    ctx.fillStyle = "#14532d";
+    ctx.fillRect(0, 28, 256, 7);
+    ctx.fillRect(0, 94, 256, 7);
+    const lightColors = ["#ff2a54", "#ffe066", "#ffffff", "#38d9a9"];
+    for (let i = 0; i < 16; i++) {
+      const lx = i * 16 + 8;
+      ctx.fillStyle = lightColors[i % lightColors.length];
+      ctx.beginPath();
+      ctx.arc(lx, 31, 2.5, 0, Math.PI * 2);
+      ctx.arc(lx, 97, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
   } else {
     // Exoplaneta vacío por descubrir (tonos plateados, cuarzo rosa y grafito suave)
     const palettes = [
@@ -1334,6 +1400,28 @@ function initPlanetsGalaxy() {
         roughness: 0.2
       });
       extraOrbiter = new THREE.Mesh(cubeGeo, cubeMat);
+      pScene.add(extraOrbiter);
+    } else if (entry.planet.theme === "christmas_giraffe") {
+      // Anillo festivo rojo navideño + esfera dorada brillante orbitando
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: 0xe63946,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.72
+      });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.x = Math.PI / 2.3;
+      ring.rotation.y = 0.2;
+      pScene.add(ring);
+
+      const starGeo = new THREE.OctahedronGeometry(0.16, 0);
+      const starMat = new THREE.MeshStandardMaterial({
+        color: 0xffd166,
+        emissive: 0xffb703,
+        emissiveIntensity: 0.55,
+        roughness: 0.25
+      });
+      extraOrbiter = new THREE.Mesh(starGeo, starMat);
       pScene.add(extraOrbiter);
     }
 
