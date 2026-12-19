@@ -195,8 +195,8 @@
       </section>
     </section>
 
-    <!-- 1/3 DERECHA (EN CELULAR PASA ARRIBA): CORAZÓN 3D ROJO CON "K + E" EN RELIEVE -->
-    <aside class="right-one-third" aria-label="Corazón 3D interactivo K + E">
+    <!-- 1/3 DERECHA (EN CELULAR PASA ARRIBA): 2/3 CORAZÓN 3D + 1/3 CUADROS DE AÑOS -->
+    <aside class="right-one-third" aria-label="Corazón 3D y línea de tiempo">
       <div class="heart-stage-card">
         <div class="heart-hud-top">
           <span class="hud-chip">❤️ K + E</span>
@@ -207,8 +207,176 @@
           <span class="hud-coords">SECTOR ESTELAR • 19-11-26</span>
         </div>
       </div>
+
+      <!-- 1/3 INFERIOR: CUADROS DE AÑOS (12 MESES CADA UNO + PARA SIEMPRE) -->
+      <div class="timeline-years-card" aria-label="Años y meses juntos">
+        <div class="timeline-header">
+          <span class="timeline-kicker">🗓️ NUESTRA HISTORIA</span>
+          <span class="timeline-sub">Toca un año</span>
+        </div>
+        <div class="years-grid" id="years-grid">
+          <button type="button" class="year-card year-has-surprise" data-year="1">
+            <span class="year-badge-dot" aria-hidden="true">🎄</span>
+            <span class="year-label">Año 1</span>
+            <span class="year-meta">12 meses • Mes 1 ✨</span>
+          </button>
+          <button type="button" class="year-card" data-year="2">
+            <span class="year-label">Año 2</span>
+            <span class="year-meta">12 meses</span>
+          </button>
+          <button type="button" class="year-card" data-year="3">
+            <span class="year-label">Año 3</span>
+            <span class="year-meta">12 meses</span>
+          </button>
+          <button type="button" class="year-card year-forever" data-year="forever">
+            <span class="year-label">∞ Para Siempre</span>
+            <span class="year-meta">Lo nuestro es eterno 💖</span>
+          </button>
+        </div>
+      </div>
     </aside>
   </main>
+
+  <!-- BANNER CELEBRATORIO DE ANIVERSARIO (SE ACTIVA AUTOMÁTICAMENTE EL DÍA 19) -->
+  <div id="anniversary-celebration-banner" class="celebration-banner hidden" role="status" aria-live="polite">
+    <div class="celebration-card">
+      <button type="button" class="celebration-close" id="celebration-close-btn" aria-label="Cerrar saludo">✕</button>
+      <div class="celebration-emoji" aria-hidden="true">✨💖🎄</div>
+      <h2 id="celebration-title">¡Feliz 1 Mes de Novios!</h2>
+      <p id="celebration-text">
+        Hoy celebramos un mes desde aquel 19-11-26. Te preparé una sorpresa navideña en Año 1 → Mes 1.
+      </p>
+      <button type="button" class="celebration-cta" id="celebration-open-month1">
+        🎄 Ir a la sorpresa del Mes 1
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL DE LOS 12 MESES DE CADA AÑO -->
+  <div id="year-months-modal" class="planet-modal hidden" role="dialog" aria-modal="true" aria-labelledby="year-modal-title">
+    <div class="planet-modal-backdrop" id="year-modal-backdrop"></div>
+    <div class="planet-modal-card year-modal-card">
+      <button type="button" class="modal-close-btn" id="year-modal-close-btn" aria-label="Cerrar meses">✕</button>
+      <div class="modal-badge" id="year-modal-badge">NUESTRA HISTORIA</div>
+      <h2 id="year-modal-title">Año 1 • 12 Meses</h2>
+      <p class="year-modal-hint" id="year-modal-hint">Selecciona un mes para revivir nuestra sorpresa.</p>
+      <div class="months-grid" id="months-grid"></div>
+      <p class="modal-footer-note" id="year-modal-note"></p>
+    </div>
+  </div>
+
+  <!-- MODAL ETERNO (∞ PARA SIEMPRE) -->
+  <div id="forever-modal" class="planet-modal hidden" role="dialog" aria-modal="true" aria-labelledby="forever-modal-title">
+    <div class="planet-modal-backdrop" id="forever-modal-backdrop"></div>
+    <div class="planet-modal-card forever-modal-card">
+      <button type="button" class="modal-close-btn" id="forever-modal-close-btn" aria-label="Cerrar mensaje">✕</button>
+      <div class="modal-badge">∞ ETERNIDAD • K + E</div>
+      <h2 id="forever-modal-title">Para Siempre Juntos 💖</h2>
+      <p class="forever-text">
+        Año 1, Año 2, Año 3… y todos los años que nos faltan por vivir.
+        No hay límite en esta galaxia para el tiempo que quiero compartir contigo, Kass.
+        Lo nuestro no se mide en meses: es para siempre ✨♾️❤️
+      </p>
+      <div class="forever-signature">Con todo mi amor, Erick • 19-11-26</div>
+    </div>
+  </div>
+
+  <!-- EXPERIENCIA INMERSIVA: QUIZ NAVIDEÑO MES 1 + RAMO DE TULIPANES -->
+  <section id="month1-quiz-overlay" class="month1-overlay hidden" aria-hidden="true" aria-label="Sorpresa del Primer Mes">
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+    <header class="month1-topbar">
+      <button type="button" class="month1-back-btn" id="month1-back-btn">← Volver al Universo</button>
+      <div class="month1-title-wrap">
+        <span class="month1-kicker">19-12-26 • ESPECIAL NAVIDEÑO</span>
+        <h2 class="month1-title">🎄 Nuestro Primer Mes • K + E ❄️</h2>
+      </div>
+      <div class="month1-progress-pill" id="month1-progress-pill">0 / 4 Esferas</div>
+    </header>
+
+    <!-- VISTA DEL ÁRBOL INTERACTIVO Y QUIZ -->
+    <div class="month1-content" id="month1-quiz-stage">
+      <!-- Columna izquierda: Foto Kass.jpeg + Árbol con 4 Esferas interactivas -->
+      <div class="month1-visual-col">
+        <figure class="kass-photo-frame">
+          <img src="Kass.jpeg" alt="Kass navideña con BTS" class="kass-photo" />
+          <figcaption>Mikassita navideña 🎄💖</figcaption>
+        </figure>
+
+        <div class="tree-interactive-card">
+          <p class="tree-instruction">Toca cada esfera del árbol para abrir su pregunta ✨</p>
+          <div class="tree-svg-wrap" id="tree-svg-wrap">
+            <svg viewBox="0 0 260 280" class="christmas-tree-svg" role="group" aria-label="Árbol navideño con 4 esferas interactivas">
+              <!-- Estrella superior -->
+              <polygon points="130,8 137,26 156,26 141,38 147,56 130,45 113,56 119,38 104,26 123,26" fill="#ffe066" stroke="#fff5cc" stroke-width="2" class="tree-star"/>
+              <!-- Capas del pino -->
+              <polygon points="130,40 72,118 188,118" fill="#1b5e3a" stroke="#9be7c4" stroke-width="1.5"/>
+              <polygon points="130,84 52,180 208,180" fill="#164e31" stroke="#9be7c4" stroke-width="1.5"/>
+              <polygon points="130,136 32,240 228,240" fill="#113f27" stroke="#9be7c4" stroke-width="1.5"/>
+              <!-- Tronco -->
+              <rect x="112" y="240" width="36" height="28" rx="4" fill="#6b3e26" stroke="#a47148" stroke-width="1.5"/>
+              <!-- Guirnaldas luminosas -->
+              <path d="M84,114 Q130,134 176,114" fill="none" stroke="#ffd1e8" stroke-width="2.2" stroke-dasharray="4 6" opacity="0.85"/>
+              <path d="M64,174 Q130,198 196,174" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-dasharray="4 6" opacity="0.85"/>
+              <path d="M48,228 Q130,250 212,228" fill="none" stroke="#ffe066" stroke-width="2.2" stroke-dasharray="4 6" opacity="0.85"/>
+            </svg>
+
+            <!-- 4 Esferas Interactivas posicionadas sobre el árbol -->
+            <button type="button" class="ornament-btn ornament-1" data-q-index="0" aria-label="Pregunta 1">
+              <span class="ornament-cap"></span>
+              <span class="ornament-num">1</span>
+            </button>
+            <button type="button" class="ornament-btn ornament-2" data-q-index="1" aria-label="Pregunta 2">
+              <span class="ornament-cap"></span>
+              <span class="ornament-num">2</span>
+            </button>
+            <button type="button" class="ornament-btn ornament-3" data-q-index="2" aria-label="Pregunta 3">
+              <span class="ornament-cap"></span>
+              <span class="ornament-num">3</span>
+            </button>
+            <button type="button" class="ornament-btn ornament-4" data-q-index="3" aria-label="Pregunta 4">
+              <span class="ornament-cap"></span>
+              <span class="ornament-num">4</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Columna derecha: Panel de Pregunta activa -->
+      <div class="month1-question-col">
+        <div class="quiz-card" id="quiz-card">
+          <div class="quiz-card-badge" id="quiz-card-badge">ESFERA #1</div>
+          <h3 class="quiz-question-text" id="quiz-question-text">
+            Toca una esfera brillante del árbol navideño para recordar nuestro primer mes 🎄✨
+          </h3>
+          <div class="quiz-options" id="quiz-options"></div>
+          <p class="quiz-feedback" id="quiz-feedback" aria-live="polite"></p>
+        </div>
+
+        <button type="button" class="reveal-bouquet-btn hidden" id="reveal-bouquet-btn">
+          🌷✨ ¡Lo lograste! Abre tu ramo de 1er Mes ✨🌷
+        </button>
+      </div>
+    </div>
+
+    <!-- ESCENA FINAL: RAMO ANIMADO DE TULIPANES (ROSAS, BLANCOS Y ROJOS) -->
+    <div class="flower-reward-stage hidden" id="flower-reward-stage">
+      <div class="bouquet-canvas-wrap">
+        <canvas id="bouquet-canvas" width="520" height="460"></canvas>
+      </div>
+      <div class="bouquet-message-card">
+        <span class="bouquet-badge">💖 1ER MES JUNTOS • 19-12-26 💖</span>
+        <h3 class="bouquet-title">Feliz primer messss Amooor &lt;3</h3>
+        <p class="bouquet-dedication">
+          Te amo un montooon y este primer mes de novios fue hermoso, vivimos cosas increibles y así seguira siendo siempre, eres lo mejor de mi vida bebé. con cariño Ojeritas.
+        </p>
+        <div class="bouquet-actions">
+          <button type="button" class="bouquet-btn-secondary" id="replay-bouquet-btn">🌸 Volver a florecer</button>
+          <button type="button" class="bouquet-btn-primary" id="bouquet-back-home-btn">← Volver al Universo</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- MODAL HOLOGRÁFICO PARA EL DETALLE DE CADA PLANETA -->
   <div id="planet-modal" class="planet-modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-planet-title">

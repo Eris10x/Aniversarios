@@ -992,9 +992,12 @@ body.theme-silver .flame {
 }
 
 /* =========================================================
-   1/3 DERECHA: CORAZÓN 3D ROJO CON "K + E" EN RELIEVE
+   1/3 DERECHA: 2/3 CORAZÓN 3D + 1/3 CUADROS DE AÑOS Y MESES
    ========================================================= */
 .right-one-third {
+  display: grid;
+  grid-template-rows: 2fr 1fr;
+  gap: 12px;
   height: 100%;
   min-height: 0;
 }
@@ -1003,6 +1006,7 @@ body.theme-silver .flame {
   position: relative;
   width: 100%;
   height: 100%;
+  min-height: 0;
   background:
     radial-gradient(circle at 50% 45%, rgba(255, 100, 170, 0.1), transparent 62%),
     var(--panel-bg);
@@ -1014,6 +1018,112 @@ body.theme-silver .flame {
   flex-direction: column;
   overflow: hidden;
   transition: background-color 0.8s ease, border-color 0.8s ease;
+}
+
+/* 1/3 INFERIOR: CUADROS DE AÑOS */
+.timeline-years-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background:
+    radial-gradient(circle at 18% 20%, rgba(255, 118, 192, 0.14), transparent 55%),
+    radial-gradient(circle at 86% 82%, rgba(226, 232, 240, 0.12), transparent 55%),
+    var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 18px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42), inset 0 0 20px rgba(255, 190, 225, 0.06);
+  padding: 9px 12px 10px;
+  overflow: hidden;
+  transition: background-color 0.8s ease, border-color 0.8s ease;
+}
+
+.timeline-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+  flex-shrink: 0;
+}
+
+.timeline-kicker {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 1px;
+  color: var(--accent-silver);
+}
+
+.timeline-sub {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.years-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.year-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(226, 232, 240, 0.28);
+  background: rgba(255, 240, 248, 0.06);
+  color: #ffffff;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  overflow: hidden;
+}
+
+.year-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  background: rgba(255, 140, 198, 0.16);
+  box-shadow: 0 0 14px var(--accent-glow);
+}
+
+.year-card.year-has-surprise {
+  border-color: rgba(255, 132, 200, 0.72);
+  background: linear-gradient(145deg, rgba(255, 77, 166, 0.22), rgba(22, 94, 58, 0.28));
+  box-shadow: 0 0 16px rgba(255, 118, 192, 0.32);
+}
+
+.year-badge-dot {
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  font-size: 0.78rem;
+  animation: pulseLed 1.8s infinite;
+}
+
+.year-card.year-forever {
+  border-color: rgba(255, 224, 102, 0.65);
+  background: linear-gradient(135deg, rgba(255, 110, 185, 0.22), rgba(226, 232, 240, 0.18), rgba(255, 214, 102, 0.2));
+}
+
+.year-label {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+}
+
+.year-meta {
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: #ffd9ec;
 }
 
 .heart-hud-top,
@@ -1216,7 +1326,651 @@ body.theme-silver .flame {
 }
 
 /* =========================================================
-   CELULAR: CORAZÓN 3D ARRIBA Y LOS 3 BLOQUES ABAJO
+   BANNER CELEBRATORIO DE ANIVERSARIO (DÍA 19 / 1 MES)
+   ========================================================= */
+.celebration-banner {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(12, 6, 18, 0.72);
+  backdrop-filter: blur(8px);
+  transition: opacity 0.35s ease;
+}
+
+.celebration-banner.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.celebration-card {
+  position: relative;
+  max-width: 440px;
+  width: 100%;
+  text-align: center;
+  padding: 26px 24px;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(255, 118, 192, 0.25), transparent 55%),
+    linear-gradient(160deg, rgba(44, 22, 50, 0.97), rgba(18, 12, 26, 0.98));
+  border: 2px solid rgba(255, 160, 212, 0.75);
+  box-shadow: 0 0 48px rgba(255, 100, 185, 0.45);
+}
+
+.celebration-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(226, 232, 240, 0.35);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  cursor: pointer;
+}
+
+.celebration-emoji {
+  font-size: 2.3rem;
+  margin-bottom: 8px;
+}
+
+#celebration-title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  background: linear-gradient(90deg, #fff, #ffc2e2, #ffe066);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 10px;
+}
+
+#celebration-text {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #f8eff5;
+  margin-bottom: 18px;
+}
+
+.celebration-cta {
+  padding: 12px 20px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: linear-gradient(90deg, #ff74b8, #ffe066, #ff8ec7);
+  color: #1f0a17;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 0 22px rgba(255, 118, 192, 0.55);
+  transition: transform 0.2s;
+}
+
+.celebration-cta:hover {
+  transform: translateY(-2px);
+}
+
+/* =========================================================
+   MODAL DE 12 MESES & MODAL ∞ PARA SIEMPRE
+   ========================================================= */
+.year-modal-card {
+  max-width: 500px;
+}
+
+.year-modal-hint {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.months-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.month-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 11px 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(226, 232, 240, 0.22);
+  background: rgba(255, 255, 255, 0.05);
+  color: #cbd5e1;
+  font-family: var(--font-body);
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s, border-color 0.18s, background 0.18s;
+}
+
+.month-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.month-tile.month-unlocked {
+  border-color: rgba(255, 145, 208, 0.85);
+  background: linear-gradient(145deg, rgba(255, 77, 166, 0.28), rgba(22, 94, 58, 0.42));
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(255, 118, 192, 0.42);
+}
+
+.month-tile.month-locked {
+  opacity: 0.68;
+}
+
+.month-tile-num {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+}
+
+.month-tile-status {
+  font-size: 0.66rem;
+  color: #ffd6ec;
+}
+
+.forever-modal-card {
+  text-align: center;
+  border-color: rgba(255, 224, 102, 0.72);
+  box-shadow: 0 0 42px rgba(255, 160, 212, 0.45);
+}
+
+.forever-text {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #fff2f8;
+  margin-bottom: 16px;
+}
+
+.forever-signature {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+  color: #ffe066;
+}
+
+/* =========================================================
+   OVERLAY INMERSIVO: QUIZ NAVIDEÑO MES 1 + RAMO DE TULIPANES
+   ========================================================= */
+.month1-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 18px;
+  background:
+    radial-gradient(circle at 15% 18%, rgba(255, 118, 192, 0.26), transparent 46%),
+    radial-gradient(circle at 86% 22%, rgba(22, 101, 52, 0.34), transparent 48%),
+    radial-gradient(circle at 50% 85%, rgba(226, 232, 240, 0.14), transparent 52%),
+    #120a18;
+  overflow-y: auto;
+  transition: opacity 0.35s ease;
+}
+
+.month1-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+#snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.month1-topbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.month1-back-btn {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(226, 232, 240, 0.45);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.month1-back-btn:hover {
+  background: rgba(255, 118, 192, 0.26);
+}
+
+.month1-title-wrap {
+  text-align: center;
+  flex: 1;
+}
+
+.month1-kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 1.8px;
+  color: #ffe066;
+}
+
+.month1-title {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 2.2vw, 1.45rem);
+  color: #fff6fa;
+  text-shadow: 0 0 14px rgba(255, 118, 192, 0.45);
+}
+
+.month1-progress-pill {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  padding: 7px 14px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 224, 102, 0.65);
+  background: rgba(22, 94, 58, 0.48);
+  color: #fff5cc;
+}
+
+.month1-content {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  gap: 18px;
+  align-items: center;
+}
+
+.month1-content.hidden {
+  display: none;
+}
+
+.month1-visual-col {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  justify-content: center;
+}
+
+.kass-photo-frame {
+  flex: 0 0 42%;
+  max-width: 240px;
+  background: linear-gradient(160deg, rgba(255, 240, 248, 0.14), rgba(226, 232, 240, 0.08));
+  border: 2px solid rgba(255, 175, 218, 0.65);
+  border-radius: 18px;
+  padding: 10px 10px 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), 0 0 22px rgba(255, 118, 192, 0.25);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.kass-photo {
+  width: 100%;
+  height: auto;
+  max-height: 310px;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+}
+
+.kass-photo-frame figcaption {
+  margin-top: 8px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: #ffd9ec;
+}
+
+.tree-interactive-card {
+  flex: 1;
+  background: rgba(20, 14, 30, 0.72);
+  border: 1.5px solid rgba(226, 232, 240, 0.34);
+  border-radius: 18px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+.tree-instruction {
+  font-size: 0.82rem;
+  color: #ffe8f4;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.tree-svg-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 280px;
+  aspect-ratio: 260 / 280;
+}
+
+.christmas-tree-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.5));
+}
+
+.tree-star {
+  filter: drop-shadow(0 0 10px #ffe066);
+  transform-origin: 130px 32px;
+  animation: pulseStar 2s ease-in-out infinite;
+}
+
+@keyframes pulseStar {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+/* 4 Esferas navideñas interactivas colgantes */
+.ornament-btn {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 900;
+  transform: translate(-50%, -50%);
+  transform-origin: top center;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), inset -6px -6px 12px rgba(0, 0, 0, 0.25), inset 4px 4px 10px rgba(255, 255, 255, 0.4);
+  animation: swayOrnament 2.8s ease-in-out infinite;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.ornament-cap {
+  position: absolute;
+  top: -7px;
+  width: 12px;
+  height: 7px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #ffe066, #d4a017);
+}
+
+.ornament-1 {
+  left: 50%;
+  top: 34%;
+  background: radial-gradient(circle at 32% 30%, #ff99cc, #e60067);
+  animation-delay: 0s;
+}
+
+.ornament-2 {
+  left: 34%;
+  top: 56%;
+  background: radial-gradient(circle at 32% 30%, #ff7b89, #b80028);
+  animation-delay: 0.5s;
+}
+
+.ornament-3 {
+  left: 66%;
+  top: 56%;
+  background: radial-gradient(circle at 32% 30%, #f8fafc, #94a3b8);
+  color: #1f1629;
+  animation-delay: 1s;
+}
+
+.ornament-4 {
+  left: 50%;
+  top: 76%;
+  background: radial-gradient(circle at 32% 30%, #ffe680, #d49b00);
+  color: #291a00;
+  animation-delay: 1.5s;
+}
+
+@keyframes swayOrnament {
+  0%, 100% { margin-left: -2px; }
+  50% { margin-left: 2px; }
+}
+
+.ornament-btn:hover,
+.ornament-btn.active {
+  transform: translate(-50%, -50%) scale(1.16);
+  box-shadow: 0 0 22px #ffe066, 0 0 12px rgba(255, 118, 192, 0.7);
+}
+
+.ornament-btn.solved {
+  background: radial-gradient(circle at 32% 30%, #fff3b0, #ff82c0);
+  border-color: #ffe066;
+  color: #240917;
+  box-shadow: 0 0 20px rgba(255, 224, 102, 0.85);
+}
+
+/* Panel de Pregunta */
+.month1-question-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.quiz-card {
+  background: linear-gradient(160deg, rgba(42, 24, 48, 0.92), rgba(20, 14, 30, 0.95));
+  border: 1.5px solid rgba(255, 145, 208, 0.65);
+  border-radius: 20px;
+  padding: 24px 22px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 24px rgba(255, 118, 192, 0.25);
+}
+
+.quiz-card-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 1.5px;
+  color: #ffe066;
+  background: rgba(255, 224, 102, 0.14);
+  border: 1px solid rgba(255, 224, 102, 0.45);
+  padding: 4px 10px;
+  border-radius: 99px;
+  margin-bottom: 10px;
+}
+
+.quiz-question-text {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.8vw, 1.28rem);
+  line-height: 1.38;
+  color: #ffffff;
+  margin-bottom: 16px;
+}
+
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quiz-option-btn {
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(226, 232, 240, 0.34);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8f4fb;
+  font-family: var(--font-body);
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.16s, border-color 0.2s, background 0.2s;
+}
+
+.quiz-option-btn:hover:not(:disabled) {
+  transform: translateX(4px);
+  border-color: #ff8cc6;
+  background: rgba(255, 140, 198, 0.18);
+}
+
+.quiz-option-btn.opt-correct {
+  border-color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.28);
+  color: #ecfdf5;
+}
+
+.quiz-option-btn.opt-wrong {
+  border-color: #fb7185;
+  background: rgba(244, 63, 94, 0.28);
+  animation: shakeError 0.38s ease;
+}
+
+.quiz-feedback {
+  min-height: 24px;
+  margin-top: 12px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #ffd9ec;
+}
+
+.reveal-bouquet-btn {
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 2px solid #fff3b0;
+  background: linear-gradient(90deg, #ff6eb4, #ffe066, #ff4d6d);
+  color: #210715;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 0 30px rgba(255, 118, 192, 0.65);
+  animation: pulseStar 1.6s ease-in-out infinite;
+}
+
+.reveal-bouquet-btn.hidden {
+  display: none;
+}
+
+/* Escena Final: Ramo animado de tulipanes */
+.flower-reward-stage {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.flower-reward-stage.hidden {
+  display: none;
+}
+
+.bouquet-canvas-wrap {
+  flex: 1 1 340px;
+  max-width: 480px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(255, 165, 214, 0.2), transparent 68%);
+  border-radius: 24px;
+  padding: 8px;
+}
+
+#bouquet-canvas {
+  width: 100%;
+  height: auto;
+  max-width: 460px;
+  display: block;
+}
+
+.bouquet-message-card {
+  flex: 1 1 300px;
+  max-width: 420px;
+  background: linear-gradient(160deg, rgba(46, 20, 46, 0.94), rgba(20, 12, 26, 0.96));
+  border: 1.5px solid rgba(255, 165, 214, 0.72);
+  border-radius: 22px;
+  padding: 24px 22px;
+  text-align: center;
+  box-shadow: 0 0 40px rgba(255, 118, 192, 0.35);
+}
+
+.bouquet-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 1.5px;
+  color: #ffe066;
+  margin-bottom: 8px;
+}
+
+.bouquet-title {
+  font-family: var(--font-display);
+  font-size: 1.38rem;
+  color: #ffffff;
+  margin-bottom: 12px;
+}
+
+.bouquet-dedication {
+  font-size: 0.98rem;
+  line-height: 1.62;
+  color: #ffebf5;
+  margin-bottom: 18px;
+}
+
+.bouquet-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.bouquet-btn-primary,
+.bouquet-btn-secondary {
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bouquet-btn-primary {
+  border: none;
+  background: linear-gradient(90deg, #ff74b8, #ffe066);
+  color: #1f0a17;
+}
+
+.bouquet-btn-secondary {
+  border: 1px solid rgba(226, 232, 240, 0.45);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+/* =========================================================
+   CELULAR: CORAZÓN 3D + AÑOS ARRIBA Y LOS 3 BLOQUES ABAJO
    ========================================================= */
 @media (max-width: 900px) {
   html, body {
@@ -1234,12 +1988,23 @@ body.theme-silver .flame {
     gap: 12px;
   }
 
-  /* Corazón 3D pasa arriba */
+  /* Corazón 3D + Cuadros de Años pasan arriba */
   .right-one-third {
     order: -1;
-    height: 44vh;
-    min-height: 300px;
-    max-height: 420px;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    gap: 12px;
+  }
+
+  .heart-stage-card {
+    height: 40vh;
+    min-height: 270px;
+    max-height: 360px;
+  }
+
+  .timeline-years-card {
+    min-height: 145px;
   }
 
   /* Los 2/3 izquierda pasan abajo */
@@ -1309,5 +2074,23 @@ body.theme-silver .flame {
 
   .planet-sub-badge {
     font-size: 0.54rem;
+  }
+
+  .month1-content {
+    grid-template-columns: 1fr;
+  }
+
+  .month1-visual-col {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .kass-photo-frame {
+    max-width: 210px;
+    width: 100%;
+  }
+
+  .tree-interactive-card {
+    width: 100%;
   }
 }

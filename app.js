@@ -184,6 +184,11 @@ function initAirlock() {
       mainUniverse.setAttribute("aria-hidden", "false");
       window.dispatchEvent(new Event("resize"));
       setTimeout(() => window.dispatchEvent(new Event("resize")), 150);
+      setTimeout(() => {
+        if (typeof checkMonthlyAnniversaryBanner === "function") {
+          checkMonthlyAnniversaryBanner();
+        }
+      }, 950);
     } else {
       errorEl.textContent = "Código incorrecto 🚀 Inserta nuestra fecha especial (DD-MM-AA)";
       terminal.classList.remove("shake");
@@ -1521,6 +1526,562 @@ function initPlanetModal() {
 }
 
 /* ==========================================================================
+   8. DETALLE ESPECIAL DE ANIVERSARIO (CADA DÍA 19 / 1ER MES)
+   ========================================================================== */
+function checkMonthlyAnniversaryBanner() {
+  const banner = document.getElementById("anniversary-celebration-banner");
+  const titleEl = document.getElementById("celebration-title");
+  const textEl = document.getElementById("celebration-text");
+  if (!banner) return;
+
+  const now = new Date();
+  const isDay19 = now.getDate() === 19 && now >= ANNIVERSARY_START;
+  if (!isDay19) return;
+
+  const totalMonths = (now.getFullYear() - 2026) * 12 + (now.getMonth() - 10);
+  if (totalMonths < 1) return;
+
+  const milestoneText = formatYearMonthLabel(totalMonths);
+  titleEl.textContent = `¡Feliz ${milestoneText} de Novios! 💖`;
+
+  if (totalMonths === 1) {
+    textEl.textContent = "Hoy cumplimos nuestro primer mes desde aquel 19-11-26. Te preparé un quiz navideño y un regalo especial en Año 1 → Mes 1 🎄🌷";
+  } else {
+    textEl.textContent = `Hoy celebramos ${milestoneText} juntos desde el 19-11-26. ¡Gracias por hacer cada día tan especial! ✨`;
+  }
+
+  banner.classList.remove("hidden");
+}
+
+function initCelebrationBanner() {
+  const banner = document.getElementById("anniversary-celebration-banner");
+  const closeBtn = document.getElementById("celebration-close-btn");
+  const openMonth1Btn = document.getElementById("celebration-open-month1");
+
+  if (!banner) return;
+  closeBtn.addEventListener("click", () => banner.classList.add("hidden"));
+  openMonth1Btn.addEventListener("click", () => {
+    banner.classList.add("hidden");
+    openMonth1Experience();
+  });
+}
+
+/* ==========================================================================
+   9. CUADROS DE AÑOS (AÑO 1, 2, 3, ∞ PARA SIEMPRE) Y SUS 12 MESES
+   ========================================================================== */
+function initYearsAndMonths() {
+  const yearButtons = document.querySelectorAll(".year-card[data-year]");
+  const yearModal = document.getElementById("year-months-modal");
+  const yearClose = document.getElementById("year-modal-close-btn");
+  const yearBackdrop = document.getElementById("year-modal-backdrop");
+  const yearBadge = document.getElementById("year-modal-badge");
+  const yearTitle = document.getElementById("year-modal-title");
+  const monthsGrid = document.getElementById("months-grid");
+  const yearNote = document.getElementById("year-modal-note");
+
+  const foreverModal = document.getElementById("forever-modal");
+  const foreverClose = document.getElementById("forever-modal-close-btn");
+  const foreverBackdrop = document.getElementById("forever-modal-backdrop");
+
+  function closeYearModal() {
+    yearModal.classList.add("hidden");
+  }
+
+  function closeForeverModal() {
+    foreverModal.classList.add("hidden");
+  }
+
+  function openYearModal(yearNum) {
+    yearBadge.textContent = `NUESTRA HISTORIA • AÑO ${yearNum}`;
+    yearTitle.textContent = `Año ${yearNum} • 12 Meses`;
+    yearNote.textContent = yearNum === 1
+      ? "🎄 ¡Toca el Mes 1 para abrir tu sorpresa navideña!"
+      : "Próximos recuerdos esperándonos juntos ✨";
+    monthsGrid.innerHTML = "";
+
+    for (let m = 1; m <= 12; m++) {
+      const tile = document.createElement("button");
+      tile.type = "button";
+      const isMonth1Unlocked = yearNum === 1 && m === 1;
+      tile.className = `month-tile ${isMonth1Unlocked ? "month-unlocked" : "month-locked"}`;
+
+      const numSpan = document.createElement("span");
+      numSpan.className = "month-tile-num";
+      numSpan.textContent = isMonth1Unlocked ? `🎄 Mes ${m}` : `🔒 Mes ${m}`;
+
+      const statusSpan = document.createElement("span");
+      statusSpan.className = "month-tile-status";
+      statusSpan.textContent = isMonth1Unlocked ? "¡Abrir sorpresa! ✨" : "Próximamente";
+
+      tile.appendChild(numSpan);
+      tile.appendChild(statusSpan);
+
+      tile.addEventListener("click", () => {
+        if (isMonth1Unlocked) {
+          closeYearModal();
+          openMonth1Experience();
+        } else {
+          yearNote.textContent = `✨ Año ${yearNum} • Mes ${m}: reservado para seguir sumando recuerdos juntos 💖`;
+        }
+      });
+
+      monthsGrid.appendChild(tile);
+    }
+
+    yearModal.classList.remove("hidden");
+  }
+
+  yearButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const y = btn.dataset.year;
+      if (y === "forever") {
+        foreverModal.classList.remove("hidden");
+      } else {
+        openYearModal(Number(y));
+      }
+    });
+  });
+
+  yearClose.addEventListener("click", closeYearModal);
+  yearBackdrop.addEventListener("click", closeYearModal);
+  foreverClose.addEventListener("click", closeForeverModal);
+  foreverBackdrop.addEventListener("click", closeForeverModal);
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (!yearModal.classList.contains("hidden")) closeYearModal();
+      if (!foreverModal.classList.contains("hidden")) closeForeverModal();
+    }
+  });
+}
+
+/* ==========================================================================
+   10. QUIZ NAVIDEÑO DEL MES 1 + RAMO ANIMADO DE TULIPANES (SIN QR NI MÚSICA)
+   ========================================================================== */
+const MONTH1_QUIZ_QUESTIONS = [
+  {
+    id: 1,
+    badge: "ESFERA #1 • PELÍCULAS",
+    question: "¿Qué película NO vimos?",
+    options: [
+      "Jorge el curioso vs Dioszilla",
+      "Dune",
+      "El tiburon gigante y el consumidor de shampoo farmeador de aura"
+    ],
+    correctIndex: 1
+  },
+  {
+    id: 2,
+    badge: "ESFERA #2 • MORELIA",
+    question: "Animal que SÍ estaba en el zoológico de Morelia:",
+    options: [
+      "Oso polar (no el de la Coca-Cola)",
+      "Unicornio",
+      "T-Rex",
+      "Rinoceronte"
+    ],
+    correctIndex: 3
+  },
+  {
+    id: 3,
+    badge: "ESFERA #3 • BARCELÓ",
+    question: "¿De qué era el postre de Barceló?",
+    options: [
+      "Perro",
+      "Oso polar",
+      "Oveja"
+    ],
+    correctIndex: 2
+  },
+  {
+    id: 4,
+    badge: "ESFERA #4 • SOUNDTRACK",
+    question: "La canción del momento fue:",
+    options: [
+      "Rodolfo el reno by Rodolf",
+      "Los peces en el rio by fish in lake",
+      "Aleluya by jesus",
+      "Love is Blind by JK"
+    ],
+    correctIndex: 3
+  }
+];
+
+let snowAnimId = null;
+let bouquetAnimId = null;
+let solvedQuestions = new Set();
+
+function startSnowfall() {
+  const canvas = document.getElementById("snow-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  let w = 0;
+  let h = 0;
+  let flakes = [];
+
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+    flakes = Array.from({ length: 75 }, (_, i) => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: 1.2 + Math.random() * 2.8,
+      vy: 0.6 + Math.random() * 1.4,
+      vx: (Math.random() - 0.5) * 0.6,
+      pink: i % 4 === 0
+    }));
+  }
+
+  resize();
+  window.addEventListener("resize", resize);
+
+  function loop() {
+    ctx.clearRect(0, 0, w, h);
+    for (const f of flakes) {
+      f.y += f.vy;
+      f.x += f.vx + Math.sin(f.y * 0.015) * 0.25;
+      if (f.y > h + 6) {
+        f.y = -6;
+        f.x = Math.random() * w;
+      }
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = f.pink ? "rgba(255, 194, 226, 0.78)" : "rgba(255, 255, 255, 0.72)";
+      ctx.fill();
+    }
+    snowAnimId = requestAnimationFrame(loop);
+  }
+
+  if (snowAnimId) cancelAnimationFrame(snowAnimId);
+  loop();
+}
+
+function stopSnowfall() {
+  if (snowAnimId) {
+    cancelAnimationFrame(snowAnimId);
+    snowAnimId = null;
+  }
+}
+
+function openMonth1Experience() {
+  const overlay = document.getElementById("month1-quiz-overlay");
+  const quizStage = document.getElementById("month1-quiz-stage");
+  const rewardStage = document.getElementById("flower-reward-stage");
+  overlay.classList.remove("hidden");
+  overlay.setAttribute("aria-hidden", "false");
+  quizStage.classList.remove("hidden");
+  rewardStage.classList.add("hidden");
+  startSnowfall();
+}
+
+function closeMonth1Experience() {
+  const overlay = document.getElementById("month1-quiz-overlay");
+  overlay.classList.add("hidden");
+  overlay.setAttribute("aria-hidden", "true");
+  stopSnowfall();
+  if (bouquetAnimId) {
+    cancelAnimationFrame(bouquetAnimId);
+    bouquetAnimId = null;
+  }
+}
+
+function drawTulipHead(ctx, x, y, scale, openAmt, angle, colors) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.scale(scale, scale);
+
+  // Pétalo trasero central
+  ctx.fillStyle = colors.mid;
+  ctx.beginPath();
+  ctx.moveTo(0, 8);
+  ctx.bezierCurveTo(-18, -8, -14, -40, 0, -48);
+  ctx.bezierCurveTo(14, -40, 18, -8, 0, 8);
+  ctx.fill();
+
+  // Pétalo izquierdo que se abre
+  ctx.save();
+  ctx.rotate(-0.18 - openAmt * 0.24);
+  ctx.fillStyle = colors.main;
+  ctx.beginPath();
+  ctx.moveTo(-2, 10);
+  ctx.bezierCurveTo(-24, -4, -22, -36, -6, -45);
+  ctx.bezierCurveTo(4, -30, 8, -4, -2, 10);
+  ctx.fill();
+  ctx.restore();
+
+  // Pétalo derecho que se abre
+  ctx.save();
+  ctx.rotate(0.18 + openAmt * 0.24);
+  ctx.fillStyle = colors.main;
+  ctx.beginPath();
+  ctx.moveTo(2, 10);
+  ctx.bezierCurveTo(24, -4, 22, -36, 6, -45);
+  ctx.bezierCurveTo(-4, -30, -8, -4, 2, 10);
+  ctx.fill();
+  ctx.restore();
+
+  // Brillo central
+  ctx.fillStyle = colors.highlight;
+  ctx.beginPath();
+  ctx.moveTo(0, 6);
+  ctx.bezierCurveTo(-10, -10, -8, -32, 0, -39);
+  ctx.bezierCurveTo(8, -32, 10, -10, 0, 6);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function startBloomingBouquet() {
+  const canvas = document.getElementById("bouquet-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width;
+  const H = canvas.height;
+  const baseX = W / 2;
+  const baseY = H - 72;
+
+  const palettes = {
+    pink: { main: "#ff5ca8", mid: "#e03e8c", highlight: "rgba(255, 225, 240, 0.72)" },
+    white: { main: "#fff7fa", mid: "#e2dce4", highlight: "rgba(255, 255, 255, 0.92)" },
+    red: { main: "#e63946", mid: "#b01e2b", highlight: "rgba(255, 175, 185, 0.58)" }
+  };
+
+  // Ramo de 9 tulipanes (rosas, blancos y rojos)
+  const tulips = [
+    { tx: baseX - 118, ty: baseY - 190, angle: -0.42, scale: 0.95, color: "pink", delay: 0.0 },
+    { tx: baseX + 118, ty: baseY - 188, angle: 0.42, scale: 0.95, color: "white", delay: 0.06 },
+    { tx: baseX - 78, ty: baseY - 235, angle: -0.26, scale: 1.02, color: "red", delay: 0.12 },
+    { tx: baseX + 78, ty: baseY - 232, angle: 0.26, scale: 1.02, color: "pink", delay: 0.16 },
+    { tx: baseX - 38, ty: baseY - 268, angle: -0.11, scale: 1.06, color: "white", delay: 0.2 },
+    { tx: baseX + 38, ty: baseY - 266, angle: 0.12, scale: 1.06, color: "red", delay: 0.24 },
+    { tx: baseX, ty: baseY - 290, angle: 0.0, scale: 1.12, color: "pink", delay: 0.28 },
+    { tx: baseX - 52, ty: baseY - 178, angle: -0.22, scale: 0.92, color: "white", delay: 0.1 },
+    { tx: baseX + 52, ty: baseY - 176, angle: 0.22, scale: 0.92, color: "red", delay: 0.14 }
+  ];
+
+  const sparkles = Array.from({ length: 28 }, () => ({
+    x: baseX + (Math.random() - 0.5) * 320,
+    y: baseY - 100 - Math.random() * 250,
+    r: 1.5 + Math.random() * 2.5,
+    phase: Math.random() * Math.PI * 2,
+    speed: 0.03 + Math.random() * 0.04,
+    gold: Math.random() > 0.45
+  }));
+
+  const startTime = performance.now();
+  if (bouquetAnimId) cancelAnimationFrame(bouquetAnimId);
+
+  function frame(now) {
+    const elapsedSec = (now - startTime) / 1000;
+    const sway = Math.sin(elapsedSec * 1.4) * 0.035;
+    ctx.clearRect(0, 0, W, H);
+
+    // Papel de envoltura trasero (estilo floristería rosa y crema)
+    const wrapAlpha = Math.min(1, elapsedSec * 1.5);
+    ctx.save();
+    ctx.globalAlpha = wrapAlpha;
+    ctx.fillStyle = "#f7dce8";
+    ctx.strokeStyle = "#e8b4cb";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(baseX, baseY + 40);
+    ctx.lineTo(baseX - 150, baseY - 140);
+    ctx.lineTo(baseX - 55, baseY - 185);
+    ctx.lineTo(baseX, baseY - 155);
+    ctx.lineTo(baseX + 55, baseY - 185);
+    ctx.lineTo(baseX + 150, baseY - 140);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Tallos, hojas y cabezas de tulipán
+    tulips.forEach((t) => {
+      const localP = Math.max(0, Math.min(1, (elapsedSec - t.delay) / 1.4));
+      const ease = 1 - Math.pow(1 - localP, 3);
+      const curX = baseX + (t.tx - baseX) * ease + Math.sin(elapsedSec * 1.4 + t.delay * 6) * 4 * ease;
+      const curY = baseY + (t.ty - baseY) * ease;
+
+      // Tallo curvo
+      ctx.strokeStyle = "#2d6a4f";
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(baseX, baseY + 12);
+      ctx.quadraticCurveTo((baseX + curX) / 2, (baseY + curY) / 2 + 24, curX, curY);
+      ctx.stroke();
+
+      // Hoja lateral
+      if (ease > 0.35) {
+        ctx.save();
+        const lx = (baseX + curX) / 2;
+        const ly = (baseY + curY) / 2 + 16;
+        ctx.translate(lx, ly);
+        ctx.rotate(t.angle * 1.3);
+        ctx.fillStyle = "#40916c";
+        ctx.beginPath();
+        ctx.ellipse(0, -18, 9 * ease, 28 * ease, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Cabeza del tulipán floreciendo
+      if (ease > 0.2) {
+        const bloomP = Math.max(0, Math.min(1, (elapsedSec - t.delay - 0.35) / 1.2));
+        drawTulipHead(
+          ctx,
+          curX,
+          curY,
+          t.scale * (0.25 + 0.75 * ease),
+          bloomP,
+          t.angle + sway,
+          palettes[t.color]
+        );
+      }
+    });
+
+    // Cono frontal del papel de envoltura
+    ctx.save();
+    ctx.globalAlpha = wrapAlpha;
+    const grad = ctx.createLinearGradient(baseX - 90, baseY - 120, baseX + 90, baseY + 40);
+    grad.addColorStop(0, "#fff0f6");
+    grad.addColorStop(1, "#f2c6db");
+    ctx.fillStyle = grad;
+    ctx.strokeStyle = "#e0a5c2";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(baseX - 24, baseY + 46);
+    ctx.lineTo(baseX - 116, baseY - 105);
+    ctx.quadraticCurveTo(baseX, baseY - 65, baseX + 116, baseY - 105);
+    ctx.lineTo(baseX + 24, baseY + 46);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Moño brillante rosa y dorado
+    ctx.fillStyle = "#ff4d94";
+    ctx.beginPath();
+    ctx.ellipse(baseX - 24, baseY - 6, 22, 11, -0.32, 0, Math.PI * 2);
+    ctx.ellipse(baseX + 24, baseY - 6, 22, 11, 0.32, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#ffe066";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = "#ffe066";
+    ctx.beginPath();
+    ctx.arc(baseX, baseY - 6, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Destellos flotantes
+    for (const sp of sparkles) {
+      sp.phase += sp.speed;
+      const a = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(sp.phase));
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y + Math.sin(sp.phase) * 5, sp.r, 0, Math.PI * 2);
+      ctx.fillStyle = sp.gold
+        ? `rgba(255, 224, 102, ${a.toFixed(2)})`
+        : `rgba(255, 165, 214, ${a.toFixed(2)})`;
+      ctx.fill();
+    }
+
+    bouquetAnimId = requestAnimationFrame(frame);
+  }
+
+  bouquetAnimId = requestAnimationFrame(frame);
+}
+
+function initMonth1Quiz() {
+  const backBtn = document.getElementById("month1-back-btn");
+  const bouquetBackBtn = document.getElementById("bouquet-back-home-btn");
+  const replayBtn = document.getElementById("replay-bouquet-btn");
+  const revealBtn = document.getElementById("reveal-bouquet-btn");
+  const quizStage = document.getElementById("month1-quiz-stage");
+  const rewardStage = document.getElementById("flower-reward-stage");
+
+  const progressPill = document.getElementById("month1-progress-pill");
+  const badgeEl = document.getElementById("quiz-card-badge");
+  const qTextEl = document.getElementById("quiz-question-text");
+  const optionsEl = document.getElementById("quiz-options");
+  const feedbackEl = document.getElementById("quiz-feedback");
+  const ornamentBtns = document.querySelectorAll(".ornament-btn[data-q-index]");
+
+  function updateProgress() {
+    progressPill.textContent = `${solvedQuestions.size} / ${MONTH1_QUIZ_QUESTIONS.length} Esferas`;
+    if (solvedQuestions.size === MONTH1_QUIZ_QUESTIONS.length) {
+      revealBtn.classList.remove("hidden");
+    }
+  }
+
+  function showQuestion(qIndex) {
+    const q = MONTH1_QUIZ_QUESTIONS[qIndex];
+    if (!q) return;
+
+    ornamentBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.qIndex) === qIndex));
+    badgeEl.textContent = q.badge;
+    qTextEl.textContent = q.question;
+    feedbackEl.textContent = "";
+    optionsEl.innerHTML = "";
+
+    q.options.forEach((optText, optIdx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "quiz-option-btn";
+      btn.textContent = optText;
+
+      if (solvedQuestions.has(qIndex)) {
+        btn.disabled = true;
+        if (optIdx === q.correctIndex) btn.classList.add("opt-correct");
+      }
+
+      btn.addEventListener("click", () => {
+        if (optIdx === q.correctIndex) {
+          btn.classList.add("opt-correct");
+          feedbackEl.textContent = "";
+          solvedQuestions.add(qIndex);
+
+          const orb = document.querySelector(`.ornament-btn[data-q-index="${qIndex}"]`);
+          if (orb) {
+            orb.classList.add("solved");
+            orb.querySelector(".ornament-num").textContent = "✓";
+          }
+
+          optionsEl.querySelectorAll(".quiz-option-btn").forEach((b) => (b.disabled = true));
+          updateProgress();
+        } else {
+          btn.classList.remove("opt-wrong");
+          void btn.offsetWidth;
+          btn.classList.add("opt-wrong");
+          feedbackEl.textContent = "";
+        }
+      });
+
+      optionsEl.appendChild(btn);
+    });
+  }
+
+  ornamentBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      showQuestion(Number(btn.dataset.qIndex));
+    });
+  });
+
+  revealBtn.addEventListener("click", () => {
+    quizStage.classList.add("hidden");
+    rewardStage.classList.remove("hidden");
+    startBloomingBouquet();
+  });
+
+  replayBtn.addEventListener("click", () => startBloomingBouquet());
+  backBtn.addEventListener("click", closeMonth1Experience);
+  bouquetBackBtn.addEventListener("click", closeMonth1Experience);
+
+  updateProgress();
+}
+
+/* ==========================================================================
    INICIALIZACIÓN GENERAL
    ========================================================================== */
 document.addEventListener("DOMContentLoaded", () => {
@@ -1531,4 +2092,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initHeart3D();
   initPlanetsGalaxy();
   initPlanetModal();
+  initCelebrationBanner();
+  initYearsAndMonths();
+  initMonth1Quiz();
 });
